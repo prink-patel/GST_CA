@@ -1,0 +1,40 @@
+appId: com.gstdesktop.app
+productName: GST Desktop App
+directories:
+  buildResources: build
+  output: release
+files:
+  - out/**/*
+  - resources/**/*
+asarUnpack:
+  - node_modules/.prisma/client/*.node
+extraResources:
+  - from: env.template
+    to: env/env.template
+  - from: resources/db/schema-bootstrap.sql
+    to: db/schema-bootstrap.sql
+  - from: node_modules/@prisma/client
+    to: node_modules/@prisma/client
+    filter:
+      - '**/*'
+  - from: node_modules/.prisma/client
+    to: node_modules/.prisma/client
+    filter:
+      - '**/*'
+
+win:
+  executableName: gst-desktop-app
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: GST Desktop
+  artifactName: ${name}-${version}-setup.${ext}
+  uninstallDisplayName: ${productName}
+npmRebuild: false

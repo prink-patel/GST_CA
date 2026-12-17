@@ -1,0 +1,694 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── User Model ───────────────────────────────────────────────────────────────
+model User {
+  id          Int      @id @default(autoincrement())
+  username    String   @unique
+  firstName   String
+  lastName    String
+  email       String   @unique
+  phoneNumber String?
+  password    String
+  role        String   @default("OWNER")
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  companies Company[]
+
+  @@map("users")
+}
+
+model Company {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  name        String
+  regType     String   @default("Regular")
+  gstin       String?
+  pan         String?
+  address     String?
+  pincode     String?
+  city        String?
+  state       String?
+  stateCode   String?
+  contact     String?
+  email       String?
+  validFrom   String?
+  validTo     String?
+  status      String   @default("active")
+  deletedBy   String?
+  isOpened    Boolean  @default(false)
+  logoStyle1  String?  @db.Text
+  stampStyle1 String?  @db.Text
+  signStyle1  String?  @db.Text
+  logoStyle2  String?  @db.Text
+  stampStyle2 String?  @db.Text
+  signStyle2  String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemGroups   ItemGroup[]
+  items        Item[]
+  ledgerGroups LedgerGroup[]
+  ledgers      Ledger[]
+  appSettings  AppSetting[]
+  units        Unit[]
+  gstins       CompanyGstin[]
+  financialYears FinancialYear[]
+  auditLogs    AuditLog[]
+  periodLocks    FilingPeriodLock[]
+  portalJobs     PortalJob[]
+  variantOptions VariantOption[]
+  itemVariants   ItemVariant[]
+
+  priceListImports PriceListImport[]
+
+  @@map("companies")
+}
+
+model ItemGroup {
+  id              Int      @id @default(autoincrement())
+  companyId       Int
+  name            String
+  parentId        Int?
+  hsn             String?
+  gst             String   @default("18.00")
+  displaySettings Json?
+  status          String   @default("active")
+  deletedBy       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  company    Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  parent     ItemGroup?  @relation("ItemGroupParent", fields: [parentId], references: [id], onDelete: SetNull)
+  children   ItemGroup[] @relation("ItemGroupParent")
+  items      Item[]
+  mainItems  Item[]     @relation("ItemMainGroup")
+  innerItems Item[]     @relation("ItemInnerGroup")
+
+  @@map("item_groups")
+}
+
+model Item {
+  id            Int      @id @default(autoincrement())
+  companyId     Int
+  groupId       Int?
+  mainGroupId   Int?
+  innerGroupId  Int?
+  name          String
+  shortName     String?
+  sku           String?
+  series        String?
+  uom           String   @default("NOS")
+  hsn           String?
+  gst           String   @default("18.00")
+  salesPrice    String?
+  purchasePrice String?
+  salesInc      Boolean  @default(false)
+  purchInc      Boolean  @default(false)
+  opQty         String?
+  valRate       String?
+  reorder       String?
+  mBatch        Boolean  @default(false)
+  mExp          Boolean  @default(false)
+  cessRate      Float    @default(0)
+  isExempt      Boolean  @default(false)
+  isNilRated    Boolean  @default(false)
+  isNonGst      Boolean  @default(false)
+  mrp             String?
+  needsRateReview Boolean @default(false)
+  specification   String?
+  image           String?  @db.Text
+  baseSku         String?
+  hasVariants     Boolean  @default(false)
+  status          String   @default("active")
+  deletedBy       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  company        Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  group          ItemGroup?          @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  mainGroup      ItemGroup?          @relation("ItemMainGroup", fields: [mainGroupId], references: [id], onDelete: SetNull)
+  innerGroup     ItemGroup?          @relation("ItemInnerGroup", fields: [innerGroupId], references: [id], onDelete: SetNull)
+  transItems     TransItem[]
+  taxRates       ItemTaxRate[]
+  variants       ItemVariant[]
+  variantOptions ItemVariantOption[]
+
+  @@index([companyId, mainGroupId, innerGroupId])
+  @@map("items")
+}
+
+model VariantOption {
+  id        Int      @id @default(autoincrement())
+  companyId Int
+  name      String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  company   Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  itemLinks ItemVariantOption[]
+
+  @@unique([companyId, name])
+  @@map("variant_options")
+}
+
+model ItemVariantOption {
+  id       Int @id @default(autoincrement())
+  itemId   Int
+  optionId Int
+
+  item   Item          @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  option VariantOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, optionId])
+  @@map("item_variant_options")
+}
+
+model ItemVariant {
+  id            Int      @id @default(autoincrement())
+  companyId     Int
+  itemId        Int
+  variantName   String
+  displayName   String
+  sku           String?
+  barcode       String?
+  image         String?  @db.Text
+  opQty         Float    @default(0)
+  purchasePrice Float?
+  salesPrice    Float?
+  active        Boolean  @default(true)
+  status        String   @default("active")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  item       Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  prices     ItemPrice[]
+  transItems TransItem[]
+
+  @@index([companyId, itemId])
+  @@map("item_variants")
+}
+
+model ItemPrice {
+  id        Int      @id @default(autoincrement())
+  variantId Int
+  priceType String   // SALES | PURCHASE | MRP
+  amount    Float
+  importId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  variant     ItemVariant      @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  importBatch PriceListImport? @relation(fields: [importId], references: [id], onDelete: SetNull)
+
+  @@unique([variantId, priceType])
+  @@map("item_prices")
+}
+
+model PriceListImport {
+  id              Int      @id @default(autoincrement())
+  companyId       Int
+  fileName        String
+  importDate      DateTime @default(now())
+  status          String   @default("COMPLETED")
+  engineUsed      String?
+  totalRecords    Int      @default(0)
+  approvedRecords Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  company    Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  items      PriceListImportItem[]
+  itemPrices ItemPrice[]
+
+  @@index([companyId, importDate])
+  @@map("price_list_imports")
+}
+
+model PriceListImportItem {
+  id               Int      @id @default(autoincrement())
+  importId         Int
+  pageNumber       Int      @default(1)
+  extractedData    Json
+  confidence       Float    @default(0)
+  validationStatus String   @default("REVIEW_REQUIRED")
+  approved         Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  importBatch PriceListImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@index([importId])
+  @@map("price_list_import_items")
+}
+
+model LedgerGroup {
+  id        Int      @id @default(autoincrement())
+  companyId Int
+  name      String
+  parentId  Int?
+  isPrimary Boolean  @default(false)
+  status    String   @default("active")
+  deletedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company  Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  parent   LedgerGroup?  @relation("LedgerGroupParent", fields: [parentId], references: [id], onDelete: SetNull)
+  children LedgerGroup[] @relation("LedgerGroupParent")
+  ledgers  Ledger[]
+
+  @@map("ledger_groups")
+}
+
+model Ledger {
+  id            Int      @id @default(autoincrement())
+  companyId     Int
+  ledgerGroupId Int?
+  name          String
+  shortName     String?
+  group         String
+  openingBal    Float    @default(0)
+  balType       String?
+  regType       String   @default("Regular")
+  gstin         String?
+  pan           String?
+  address       String?
+  city          String?
+  state         String?
+  mobile        String?
+  contactPerson String?
+  email         String?
+  accountNo     String?
+  ifscCode      String?
+  upiCode       String?
+  bankAddress   String?
+  bankContact   String?
+  bankMobile    String?
+  creditLimit   String?
+  creditDays    String?
+  msmeType      String?
+  udyamRegNo    String?
+  msmeActivity  String?
+  status        String   @default("active")
+  deletedBy     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  ledgerGroup LedgerGroup? @relation(fields: [ledgerGroupId], references: [id], onDelete: SetNull)
+
+  crTransBooks TransBook[]     @relation("CrLedger")
+  drTransBooks TransBook[]     @relation("DrLedger")
+  addresses    LedgerAddress[]
+
+  @@map("ledgers")
+}
+
+model TransBook {
+  id          Int      @id @default(autoincrement())
+  companyId   Int
+  gstinId     Int?
+  fyId        Int?
+  transType   String
+  docNo       String?
+  transDate   String?
+  crLedgerId  Int?
+  drLedgerId  Int?
+  inwardNo    String?
+  transRemark String?
+  netAmount   Float    @default(0)
+  refTransId  Int?
+  isDeleted   Boolean  @default(false)
+  deletedBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  crLedger            Ledger?              @relation("CrLedger", fields: [crLedgerId], references: [id], onDelete: SetNull)
+  drLedger            Ledger?              @relation("DrLedger", fields: [drLedgerId], references: [id], onDelete: SetNull)
+  purchaseTransaction PurchaseTransaction?
+  salesTransaction    SalesTransaction?
+  transItems          TransItem[]
+
+  // ── NEW: Payment relations ──
+  paymentTransaction PaymentTransaction?
+  paymentModes       PaymentMode[]
+  paymentAllocations PaymentAllocation[] @relation("PaymentToAllocation")
+  invoiceAllocations PaymentAllocation[] @relation("InvoiceToAllocation")
+
+  @@index([companyId, transType, transDate])
+  @@index([companyId, fyId, transType])
+  @@map("trans_books")
+}
+
+model PurchaseTransaction {
+  id              Int      @id @default(autoincrement())
+  transId         Int      @unique
+  hsnCode         String?
+  creditDays      String?
+  dueDate         String?
+  roundOff        Float    @default(0)
+  billTotal       String?
+  stateCode       String?
+  stateLabel      String?
+  addressFull     String?
+  isCash          Boolean  @default(false)
+  manualPartyName String?
+  docSubType      String   @default("PURCHASE")
+  isRcm           Boolean  @default(false)
+  billOfEntryNo   String?
+  billOfEntryDate String?
+  portCode        String?
+  freightCharges  Float    @default(0)
+  otherCharges    Float    @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  transBook TransBook @relation(fields: [transId], references: [id], onDelete: Cascade)
+
+  @@map("purchase_transactions")
+}
+
+model SalesTransaction {
+  id              Int      @id @default(autoincrement())
+  transId         Int      @unique
+  roundOff        Float    @default(0)
+  stateCode       String?
+  stateLabel      String?
+  addressFull     String?
+  isCash          Boolean  @default(false)
+  manualPartyName String?
+  creditDays       String?
+  dueDate          String?
+  docSubType       String   @default("TAX_INVOICE")
+  supplyCategory   String   @default("B2B")
+  exportType       String?
+  lutNo            String?
+  lutDate          String?
+  shippingBillNo   String?
+  shippingBillDate String?
+  portCode         String?
+  shipToAddressId  Int?
+  shipToStateCode  String?
+  isRcm            Boolean  @default(false)
+  posOverride      Boolean  @default(false)
+  posOverrideReason String?
+  creditNoteReason String?
+  freightCharges   Float    @default(0)
+  otherCharges     Float    @default(0)
+  tcsAmount        Float    @default(0)
+  irn              String?
+  ackNo            String?
+  ackDate          String?
+  signedQrCode     String?  @db.Text
+  irnStatus        String?
+  ewayBillNo       String?
+  ewayBillDate     String?
+  ewayValidUpto    String?
+  createdAt        DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  transBook TransBook @relation(fields: [transId], references: [id], onDelete: Cascade)
+
+  @@map("sales_transactions")
+}
+
+model TransItem {
+  id          Int      @id @default(autoincrement())
+  transId     Int
+  itemId      Int?
+  itemName    String?
+  itemSku     String?
+  itemUom     String?
+  itemHsn     String?
+  itemQty     Float    @default(0)
+  itemRate    Float    @default(0)
+  itemTaxrate Float    @default(0)
+  itemTaxAmt  Float    @default(0)
+  itemTotal   Float    @default(0)
+  itemBatch       String?
+  itemExpiry      String?
+  itemRemark      String?
+  itemDiscountPct Float    @default(0)
+  itemDiscountAmt Float    @default(0)
+  cessRate        Float    @default(0)
+  cessAmt         Float    @default(0)
+  supplyNature    String   @default("TAXABLE")
+  itcEligibility  String   @default("ELIGIBLE")
+  inputType       String   @default("INPUTS")
+  sortOrder       Int      @default(0)
+  variantId       Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  transBook TransBook    @relation(fields: [transId], references: [id], onDelete: Cascade)
+  item      Item?        @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  variant   ItemVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([transId, itemHsn])
+  @@map("trans_items")
+}
+
+model AppSetting {
+  id        Int      @id @default(autoincrement())
+  companyId Int
+  key       String
+  value     String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, key])
+  @@map("app_settings")
+}
+
+// ── PaymentTransaction (1:1 with TransBook) ──────────────────────────────────
+model PaymentTransaction {
+  id             Int      @id @default(autoincrement())
+  transId        Int      @unique
+  paymentAgainst String   @default("PurchaseInvoices")
+  isCash         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  trans TransBook @relation(fields: [transId], references: [id], onDelete: Cascade)
+
+  @@map("payment_transactions")
+}
+
+// ── PaymentMode (many per TransBook) ─────────────────────────────────────────
+model PaymentMode {
+  id        Int      @id @default(autoincrement())
+  transId   Int
+  sortOrder Int      @default(0)
+  mode      String   @default("Bank Transfer")
+  amount    Float    @default(0)
+  refNo     String?
+  instDate  String?
+  bankName  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trans TransBook @relation(fields: [transId], references: [id], onDelete: Cascade)
+
+  @@index([transId])
+  @@map("payment_modes")
+}
+
+// ── PaymentAllocation (many per TransBook, links to invoice TransBook) ────────
+model PaymentAllocation {
+  id              Int      @id @default(autoincrement())
+  transId         Int
+  invoiceTransId  Int
+  allocatedAmount Float    @default(0)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  paymentTrans TransBook @relation("PaymentToAllocation", fields: [transId], references: [id], onDelete: Cascade)
+  invoiceTrans TransBook @relation("InvoiceToAllocation", fields: [invoiceTransId], references: [id], onDelete: Cascade)
+
+  @@index([transId])
+  @@index([invoiceTransId])
+  @@map("payment_allocations")
+}
+
+// ── Unit Master (UOM) ────────────────────────────────────────────────────────
+model Unit {
+  id            Int      @id @default(autoincrement())
+  companyId     Int
+  code          String
+  name          String
+  decimalPlaces Int      @default(0)
+  status        String   @default("active")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, code])
+  @@map("units")
+}
+
+// ── Multi-GSTIN per Company (M1.1, M1.2) ────────────────────────────────────
+model CompanyGstin {
+  id          Int      @id @default(autoincrement())
+  companyId   Int
+  gstin       String
+  regType     String   @default("Regular")
+  stateCode   String
+  stateName   String?
+  tradeName   String?
+  address     String?
+  pincode     String?
+  isPrimary   Boolean  @default(false)
+  filingFreq  String   @default("MONTHLY")
+  aatoSlab    String   @default("BELOW_5CR")
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, gstin])
+  @@map("company_gstins")
+}
+
+// ── Financial Year Management (M1.4) ─────────────────────────────────────────
+model FinancialYear {
+  id        Int      @id @default(autoincrement())
+  companyId Int
+  code      String
+  startDate String
+  endDate   String
+  isCurrent Boolean  @default(false)
+  isClosed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, code])
+  @@map("financial_years")
+}
+
+// ── Party Multiple Addresses: Bill-To / Ship-To (M2.1) ───────────────────────
+model LedgerAddress {
+  id          Int      @id @default(autoincrement())
+  ledgerId    Int
+  label       String   @default("Primary")
+  addressType String   @default("BOTH")
+  address     String
+  city        String?
+  pincode     String?
+  stateCode   String
+  stateName   String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  ledger Ledger @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+
+  @@index([ledgerId])
+  @@map("ledger_addresses")
+}
+
+// ── Tax Rate History by Item / HSN (M2.3) ────────────────────────────────────
+model ItemTaxRate {
+  id            Int      @id @default(autoincrement())
+  itemId        Int
+  hsnCode       String?
+  gstRate       Float
+  cessRate      Float    @default(0)
+  cessNonAdvol  Float    @default(0)
+  effectiveFrom String
+  effectiveTo   String?
+  source        String   @default("MANUAL")
+  needsReview   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, effectiveFrom])
+  @@map("item_tax_rates")
+}
+
+// ── Immutable Audit Trail (M15.2) ────────────────────────────────────────────
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  companyId  Int
+  userId     Int?
+  username   String?
+  entityType String
+  entityId   String
+  action     String
+  oldValues  String?  @db.Text
+  newValues  String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, entityType, createdAt])
+  @@map("audit_logs")
+}
+
+// ── Return Period Locking (M15.3) ────────────────────────────────────────────
+model FilingPeriodLock {
+  id         Int      @id @default(autoincrement())
+  companyId  Int
+  gstin      String
+  period     String
+  returnType String
+  lockedBy   String?
+  lockedAt   DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, gstin, period, returnType])
+  @@map("filing_period_locks")
+}
+
+// ── Versioned Signed Rule-Pack History (M2.4) ────────────────────────────────
+model RulePackVersion {
+  id          Int      @id @default(autoincrement())
+  version     String   @unique
+  publishedAt String
+  signature   String   @db.Text
+  payload     String   @db.Text
+  isActive    Boolean  @default(false)
+  appliedAt   DateTime @default(now())
+
+  @@map("rulepack_versions")
+}
+
+// ── Persistent Portal Job Queue (GSP / IRP / EWB) ────────────────────────────
+model PortalJob {
+  id             Int      @id @default(autoincrement())
+  companyId      Int
+  gstin          String
+  jobType        String
+  idempotencyKey String   @unique
+  payload        String   @db.Text
+  status         String   @default("PENDING")
+  attempts       Int      @default(0)
+  lastError      String?  @db.Text
+  responseData   String?  @db.Text
+  nextRetryAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextRetryAt])
+  @@map("portal_jobs")
+}

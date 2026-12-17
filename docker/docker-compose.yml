@@ -1,0 +1,134 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gst-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gstdb
+      POSTGRES_USER: gst
+      POSTGRES_PASSWORD: gst
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dbgate:
+    image: dbgate/dbgate:latest
+    container_name: gst-dbgate
+    restart: unless-stopped
+    environment:
+      CONNECTIONS: gstpg
+      LABEL_gstpg: GST Postgres
+      SERVER_gstpg: postgres
+      PORT_gstpg: 5432
+      USER_gstpg: gst
+      PASSWORD_gstpg: gst
+      ENGINE_gstpg: postgres@dbgate-plugin-postgres
+      DATABASE_gstpg: gstdb
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  filebrowser:
+    image: filebrowser/filebrowser:v2
+    container_name: gst-filebrowser
+    restart: unless-stopped
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        DB=/database/filebrowser.db
+
+        # Initialize database and configuration if not exists
+        if [ ! -f "$$DB" ]; then
+          filebrowser config init -d "$$DB"
+          # Set Linux-friendly defaults so nginx can read uploaded files.
+          filebrowser config set -d "$$DB" --baseURL /manage --root /srv --minimumPasswordLength 6 --dirMode 0o755 --fileMode 0o644
+          filebrowser users add admin gst123 --perm.admin -d "$$DB"
+        else
+          # Ensure admin user exists and password is set (idempotent)
+          filebrowser config set -d "$$DB" --baseURL /manage --root /srv --minimumPasswordLength 6 --dirMode 0o755 --fileMode 0o644
+          filebrowser users update admin -p gst123 -d "$$DB" 2>/dev/null || filebrowser users add admin gst123 --perm.admin -d "$$DB"
+        fi
+
+        exec filebrowser -d "$$DB" -r /srv -b /manage -p 80 -a 0.0.0.0
+    volumes:
+      - filebrowser_data:/database
+      - filebrowser_config:/config
+      - ../data/filebrowser:/srv
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.gst-dev
+    container_name: gst-app
+    restart: unless-stopped
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    environment:
+      NODE_ENV: development
+      ELECTRON_RUN_AS_NODE: "1"
+      DATABASE_URL: postgresql://gst:gst@postgres:5432/gstdb?schema=public
+    volumes:
+      - ..:/workspace
+      - app_node_modules:/workspace/node_modules
+      - npm_cache:/root/.npm
+    working_dir: /workspace
+    command: sh -c "npm ci --prefer-offline && npx prisma db push --accept-data-loss && npx vite --config docker/vite.docker.config.mjs"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.gst-dev
+    container_name: gst-api
+    restart: unless-stopped
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://gst:gst@postgres:5432/gstdb?schema=public
+      API_PORT: 3000
+    volumes:
+      - ..:/workspace
+      - api_node_modules:/workspace/node_modules
+      - npm_cache:/root/.npm
+    working_dir: /workspace
+    command: sh -c "npm ci --prefer-offline && npx prisma db push --accept-data-loss && npm run api"
+    expose:
+      - "3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: gst-web
+    restart: unless-stopped
+    depends_on:
+      - dbgate
+      - filebrowser
+      - app
+      - api
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../data/filebrowser:/srv:ro
+
+volumes:
+  postgres_data:
+  app_node_modules:
+  api_node_modules:
+  npm_cache:
+  filebrowser_data:
+  filebrowser_config:

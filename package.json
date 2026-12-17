@@ -1,0 +1,128 @@
+{
+  "name": "gst-desktop-app",
+  "version": "1.0.1",
+  "description": "GST Desktop",
+  "main": "./out/main/index.js",
+  "author": "gst.desktop.com",
+  "homepage": "https://gst.desktop.com",
+  "scripts": {
+    "format": "prettier --write .",
+    "lint": "eslint --cache .",
+    "start": "electron-vite preview",
+    "dev": "electron-vite dev",
+    "dev:all": "node scripts/dev-all.mjs",
+    "api": "node src/main/api/server.js",
+    "api:dev": "node --watch src/api/server.js",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:install": "playwright install chromium",
+    "prisma:push": "prisma db push --accept-data-loss",
+    "db:bootstrap:generate": "node scripts/generate-bootstrap-sql.mjs",
+    "prisma:generate": "prisma generate && npm run db:bootstrap:generate",
+    "seed:ledger-groups": "node scripts/seed-ledger-groups.js",
+    "build": "npm run prisma:generate && electron-vite build",
+    "postinstall": "npm run prisma:generate && electron-builder install-app-deps",
+    "build:unpack": "npm run build && electron-builder --dir",
+    "build:win": "npm run build && npm run db:bootstrap:generate && electron-builder --win",
+    "build:mac": "npm run build && electron-builder --mac",
+    "build:linux": "npm run build && electron-builder --linux"
+  },
+  "dependencies": {
+    "@electron-toolkit/preload": "^3.0.2",
+    "@electron-toolkit/utils": "^4.0.0",
+    "@mui/icons-material": "^9.0.1",
+    "@prisma/client": "^5.22.0",
+    "@tailwindcss/vite": "^4.2.4",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "pdfjs-dist": "^5.6.205",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "react-router-dom": "^7.15.0",
+    "react-toastify": "^11.1.0",
+    "tailwindcss": "^4.2.4",
+    "tesseract.js": "^7.0.0",
+    "zustand": "^5.0.13"
+  },
+  "devDependencies": {
+    "@electron-toolkit/eslint-config": "^2.1.0",
+    "@electron-toolkit/eslint-config-prettier": "^3.0.0",
+    "@playwright/test": "^1.53.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "electron": "^39.2.6",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^5.0.0",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "prettier": "^3.7.4",
+    "prisma": "^5.22.0",
+    "vite": "^7.2.6"
+  },
+  "build": {
+    "appId": "com.gstdesktop.app",
+    "productName": "GST Desktop App",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "resources/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/.prisma/client/*.node"
+    ],
+    "extraResources": [
+      {
+        "from": "env.template",
+        "to": "env/env.template"
+      },
+      {
+        "from": "resources/db/schema-bootstrap.sql",
+        "to": "db/schema-bootstrap.sql"
+      },
+      {
+        "from": "node_modules/@prisma/client",
+        "to": "node_modules/@prisma/client",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "node_modules/.prisma/client",
+        "to": "node_modules/.prisma/client",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GST Desktop"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}

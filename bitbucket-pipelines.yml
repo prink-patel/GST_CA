@@ -1,0 +1,22 @@
+image: atlassian/default-image:4
+
+pipelines:
+  branches:
+    dev:
+      - step:
+          name: Deploy to admin.adtani.org
+          deployment: production
+          script:
+            # Install cloudflared
+            - curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared
+            - chmod +x /usr/local/bin/cloudflared
+
+            # Configure SSH to use cloudflared proxy
+            - mkdir -p ~/.ssh
+            - echo "Host admin.adtani.org" >> ~/.ssh/config
+            - echo "  ProxyCommand /usr/local/bin/cloudflared access ssh --hostname %h" >> ~/.ssh/config
+            - echo "  StrictHostKeyChecking no" >> ~/.ssh/config
+            - echo "  UserKnownHostsFile /dev/null" >> ~/.ssh/config
+
+            # Run deploy
+            - ssh adtani@admin.adtani.org "cd ~/git/gst-desktop-app && git reset --hard HEAD && git pull && ./deploy/auto.deploy.sh --force"

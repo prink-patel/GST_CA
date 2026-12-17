@@ -1,0 +1,70 @@
+{
+  "version": "2026.12.1",
+  "publishedAt": "2026-12-11T00:00:00Z",
+  "gst20EffectiveDate": "2025-09-22",
+  "registrationTypes": [
+    { "code": "Regular", "label": "Regular" },
+    { "code": "Composition", "label": "Composition (Sec 10(1) - Goods/Restaurant)" },
+    { "code": "Composition_10_2A", "label": "Composition (Sec 10(2A) - Services/Mixed)" },
+    { "code": "SEZ_Unit", "label": "SEZ Unit / Developer" },
+    { "code": "Casual", "label": "Casual Taxable Person" },
+    { "code": "Non_Resident", "label": "Non-Resident Taxable Person" },
+    { "code": "ISD", "label": "Input Service Distributor (ISD)" },
+    { "code": "TDS_TCS", "label": "TDS / TCS Deductor" },
+    { "code": "UIN", "label": "UIN Holder (UN / Embassy)" },
+    { "code": "Unregistered", "label": "Unregistered" }
+  ],
+  "taxSlabs": {
+    "current": [0, 0.25, 3, 5, 18, 40],
+    "legacyPre20250922": [0, 0.25, 3, 5, 12, 18, 28],
+    "compositionRates": [0, 1, 5, 6]
+  },
+  "thresholds": {
+    "b2clInvoiceLimit": 100000,
+    "eInvoiceMandatoryAato": 50000000,
+    "eInvoice30DayRuleAato": 100000000,
+    "eInvoiceReportWindowDays": 30,
+    "eInvoiceWarnDay": 20,
+    "irnCancelWindowHours": 24,
+    "ewbCentralThreshold": 50000,
+    "ewbMaxDocAgeDays": 180,
+    "ewbMaxExtensionDays": 360,
+    "ewbStateIntraThresholds": {
+      "07": 100000,
+      "24": 50000,
+      "27": 100000,
+      "29": 50000,
+      "33": 100000
+    },
+    "imsGstr2bCutOffDay": 14,
+    "rule37PaymentDays": 180,
+    "returnTimeBarYears": 3,
+    "hsnDigitsByAato": {
+      "upTo5Cr": 4,
+      "above5Cr": 6
+    }
+  },
+  "featureFlags": {
+    "imsMandatory": true,
+    "gstr3bTable4HardLock": false,
+    "ewbShipToGstinEnabled": false,
+    "ewbVoluntaryClosureEnabled": false
+  },
+  "creditNoteReasons": [
+    "Sales Return",
+    "Post-Supply Discount",
+    "Price Revision / Rate Difference",
+    "Deficiency in Service",
+    "Quantity / Quality Shortage",
+    "Correction in Invoice"
+  ],
+  "dueDates": {
+    "GSTR1_MONTHLY": 11,
+    "IFF_QRMP": 13,
+    "IMS_CUTOFF": 14,
+    "GSTR2B_GEN": 14,
+    "GSTR3B_MONTHLY": 20,
+    "PMT06_QRMP": 25,
+    "CMP08_QUARTERLY": 18
+  }
+}

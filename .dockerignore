@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Git
+.git/
+.gitignore
+
+# Build outputs
+out/
+dist/
+release/
+
+# Development
+.vscode/
+*.log
+.env
+.env.local
+
+# Test artifacts
+test-results/
+coverage/
+
+# Docker
+docker/
+
+# Data folders
+data/

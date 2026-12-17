@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@config "../../../tailwind.config.js";
+
+/* ── Theme CSS Custom Properties ── */
+:root {
+  --color-primary: #005fb8;
+  --color-primary-hover: #004a91;
+  --color-primary-light: #e0effc;
+  --color-primary-contrast: #ffffff;
+
+  --color-bg: #f3f4f6;
+  --color-paper: #ffffff;
+  --color-sidebar: #fafafa;
+
+  --color-border: #e5e7eb;
+  --color-border-medium: #d1d5db;
+  --color-border-strong: #d1d1d1;
+  --color-border-light: #eeeeee;
+
+  --color-text: #1f2937;
+  --color-text-secondary: #374151;
+  --color-text-tertiary: #6b7280;
+  --color-text-muted: #9ca3af;
+  --color-text-disabled: #888888;
+
+  --color-status-active-bg: #dcfce7;
+  --color-status-active-text: #166534;
+  --color-status-active-border: #bbf7d0;
+
+  --color-status-error-bg: #fee2e2;
+  --color-status-error-text: #dc2626;
+  --color-status-error-border: #fecaca;
+
+  --color-status-deleted-text: #991b1b;
+
+  --color-table-header-bg: #f0f0f0;
+  --color-table-row-hover: #f2f7fd;
+
+  --color-drawer-bg: #fafafa;
+
+  --color-input-border: #cccccc;
+  --color-input-focus-border: #005fb8;
+  --color-input-focus-ring: rgba(0, 95, 184, 0.2);
+  --color-input-disabled-bg: #f5f5f5;
+}
+
+[data-theme="dark"] {
+  --color-primary: #4da6ff;
+  --color-primary-hover: #3b8ed6;
+  --color-primary-light: #1a3a5c;
+  --color-primary-contrast: #ffffff;
+
+  --color-bg: #111827;
+  --color-paper: #1f2937;
+  --color-sidebar: #1a1a2e;
+
+  --color-border: #374151;
+  --color-border-medium: #4b5563;
+  --color-border-strong: #6b7280;
+  --color-border-light: #374151;
+
+  --color-text: #f9fafb;
+  --color-text-secondary: #e5e7eb;
+  --color-text-tertiary: #9ca3af;
+  --color-text-muted: #6b7280;
+  --color-text-disabled: #4b5563;
+
+  --color-status-active-bg: #064e3b;
+  --color-status-active-text: #6ee7b7;
+  --color-status-active-border: #065f46;
+
+  --color-status-error-bg: #7f1d1d;
+  --color-status-error-text: #fca5a5;
+  --color-status-error-border: #991b1b;
+
+  --color-status-deleted-text: #fca5a5;
+
+  --color-table-header-bg: #1f2937;
+  --color-table-row-hover: #1e3a5f;
+
+  --color-drawer-bg: #1a1a2e;
+
+  --color-input-border: #4b5563;
+  --color-input-focus-border: #4da6ff;
+  --color-input-focus-ring: rgba(77, 166, 255, 0.2);
+  --color-input-disabled-bg: #374151;
+}
+
+@layer base {
+  body {
+    @apply m-0 h-screen overflow-hidden flex flex-col bg-ui-bg select-none cursor-default text-gray-800;
+  }
+
+  input, select {
+    @apply select-text cursor-text;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .drag-region {
+    -webkit-app-region: drag;
+  }
+  .no-drag {
+    -webkit-app-region: no-drag;
+  }
+}
