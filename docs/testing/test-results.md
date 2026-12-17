@@ -2,7 +2,7 @@
 
 ## Stage 0 Baseline Run (2026-12-16)
 - **Branch:** `audit/baseline`
-- **Baseline Tag:** `pre-audit` (`b96305c`, 211 files)
+- **Baseline Commit:** `899fbc0` (`baseline`, was `b96305c` `pre-audit`, 211 files)
 - **Target Test Database:** `test_rw` (`usr: test_rw_user`, `host: ::1/128`, `port: 5432`, `is_su: off`)
 - **Audit Database:** `audit_ro` (`usr: audit_ro_user`, `host: ::1/128`, `port: 5432`, `is_su: off`, write-blocked `42501 permission denied for table ledger_groups`)
 

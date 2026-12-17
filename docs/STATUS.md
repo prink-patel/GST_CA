@@ -2,7 +2,7 @@
 
 **Current Stage:** Stage 3A Approved (`2026-12-17` with conditions) -> **Waiting on Owner Step (`GOLDEN-READY` after `/tests/golden/` is authored and OS-locked)**  
 **Active Branch:** `audit/baseline`  
-**Baseline Tag:** `pre-audit` (`b96305c`, clean original codebase — zero `CLAUDE.md`, `docs/`, `.claude/`, or `.env`)  
+**Baseline Commit / Tag:** `899fbc0` (`baseline`, replacing earlier `b96305c` `pre-audit` reference)  
 **Remote Configured:** `origin -> https://github.com/prink-patel/GST_CA.git`  
 **App Code Modified in Stage 0–3A:** None (`git diff pre-audit -- src/ prisma/ scripts/ resources/` is empty; audit-phase deny rules remain in force)
 
@@ -25,7 +25,7 @@
 ---
 
 ## Stage 0 Gate Checklist
-1. **Git baseline & branch (`audit/baseline`):** VERIFIED locally (`pre-audit` at `b96305c`, remote `https://github.com/prink-patel/GST_CA.git`). **Owner action pending:** unset old global credentials (`dhruvik089`), set `prink-patel` email, push `main` + `pre-audit` (`git push -u origin main && git push origin pre-audit`), install `.git/hooks/commit-msg`.
+1. **Git baseline & branch (`audit/baseline`):** VERIFIED locally (baseline commit now `899fbc0`, replacing `b96305c`; remote `https://github.com/prink-patel/GST_CA.git`). **Owner action pending:** unset old global credentials (`dhruvik089`), set `prink-patel` email, push `main` + `pre-audit` (`git push -u origin main && git push origin pre-audit`), install `.git/hooks/commit-msg`.
 2. **Build / Run / Test commands:** VERIFIED (`npm run dev:all` runs cleanly; `npx electron-vite build` passes; `node --test` passes 21/21 unit tests; `npm run lint` fails with 1,619 errors / 7,262 warnings; `e2e/` directory missing).
 3. **Database check:** VERIFIED
    - `audit_ro`: host `::1/128`, port `5432`, db `audit_ro`, user `audit_ro_user`, `is_superuser = off`, write blocked (`SQLSTATE 42501: permission denied for table ledger_groups`). Populated from `gstdb` via temporary `scratch_mask` with fixed 1:1 dummy masking across PII, GSTIN (preserving 2-digit state codes + Mod-36 checksum & PAN consistency), free text, bank details, audit snapshots, and binary/image fields.
