@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(tests/golden/**)", "Write(tests/golden/**)",
+      "Edit(.claude/**)", "Write(.claude/**)",
+      "Edit(.git/hooks/**)", "Write(.git/hooks/**)",
+      "Edit(.gitignore)", "Write(.gitignore)",
+      "Read(.env)", "Read(.env.*)", "Read(**/secrets/**)",
+      "Bash(rm -rf:*)", "Bash(git push:*)", "Bash(git reset --hard:*)",
+      "Bash(git commit --no-verify:*)", "Bash(git commit -n:*)", "Bash(chmod:*)",
+      "Bash(npm install:*)", "Bash(npm uninstall:*)",
+      "Bash(pg_restore:*)", "Bash(dropdb:*)",
+      "Bash(psql*prod*)",
+      "Bash(npx prisma:*)", "Bash(*prisma migrate:*)", "Bash(*prisma db push:*)",
+      "Bash(*migrate*up*)", "Bash(*db:migrate*)"
+    ],
+    "ask": ["Bash(psql:*)", "Bash(git commit:*)", "Bash(git checkout:*)", "Bash(git switch:*)"]
+  }
+}
